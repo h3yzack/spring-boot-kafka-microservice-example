@@ -1,0 +1,16 @@
+plugins { 
+    id 'java-library'
+}
+
+description = 'Common shared library'
+
+dependencies { 
+    // compileOnly 'org.springframework.boot:spring-boot-starter:3.5.5'
+    compileOnly 'org.projectlombok:lombok:1.18.32'
+    annotationProcessor 'org.projectlombok:lombok:1.18.32' 
+}
+
+jar {
+    enabled = true
+    archiveClassifier = '' 
+}

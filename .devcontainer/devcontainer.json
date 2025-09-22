@@ -1,0 +1,48 @@
+{
+    "name": "Spring Boot with Kafka Microservices Example",
+    "dockerFile": "Dockerfile",
+    "context": "..",
+    "runArgs": ["--init", "--network=host"],
+
+    "remoteEnv": {
+        "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}"
+    },
+
+    "containerEnv": {
+        "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk-arm64"
+    },
+
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "terminal.integrated.shell.linux": "/bin/bash",
+                "java.jdt.ls.java.home": "/usr/lib/jvm/java-17-openjdk-arm64"
+            },
+            "extensions": [
+                "redhat.java",
+                "vscjava.vscode-java-pack",
+                "vscjava.vscode-gradle",
+                "vscjava.vscode-java-debug",
+                "vscjava.vscode-java-test",
+                "dbaeumer.vscode-eslint",
+                "redhat.vscode-yaml",
+                "vmware.vscode-boot-dev-pack",
+                "vscjava.vscode-lombok",
+                "esbenp.prettier-vscode",
+                "gruntfuggly.todo-tree",
+                "mutantdino.resourcemonitor"
+            ]
+        }
+    },
+    "features": {
+        "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+    },
+
+    "mounts": [
+        "source=${localWorkspaceFolder},target=/app/${localWorkspaceFolderBasename},type=bind,consistency=cached"
+    ],
+
+    "forwardPorts": [3000, 3100, 8081, 8081, 9000, 9090],
+
+    "remoteUser": "vscode"
+}

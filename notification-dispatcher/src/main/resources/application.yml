@@ -1,0 +1,61 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: notification-dispatcher
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:kafka:9092}
+    consumer:
+      group-id: notification-dispatcher
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      properties:
+        "[spring.json.trusted.packages]": "*"
+        "[spring.json.use.type.headers]": false
+        "[spring.json.value.default.type]": "com.zack.example.common.dto.NotificationEvent"
+    listener:
+      ack-mode: manual_immediate
+
+# Logging configuration
+logging:
+  level:
+    "[com.zack.example.notification.dispatcher]": INFO
+    "[org.apache.kafka]": WARN
+    root: INFO
+
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %5p --- [${spring.application.name}] %-40.40logger{39} : %m%n"
+    file: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %5p --- [${spring.application.name}] %-40.40logger{39} : %m%n"
+  
+  file:
+    name: /app/logs/notification-dispatcher.log
+  
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 10
+      total-size-cap: 100MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+# Custom application properties
+notification:
+  kafka:
+    topic: ${NOTIFICATIONS_TOPIC:notifications}
+    retry:
+      attempts: 3
+      backoff-delay: 1000
+      max-delay: 10000
+    dead-letter:
+      topic: ${NOTIFICATIONS_DLT_TOPIC:notifications-dlt}

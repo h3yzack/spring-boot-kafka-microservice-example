@@ -1,0 +1,5 @@
+rootProject.name = 'spring-boot-kafka-microservice-example'
+
+include('common-lib')
+include 'notification-gateway'
+include 'notification-dispatcher'
