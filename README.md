@@ -1,6 +1,6 @@
-# Spring Boot and Apache Kafka Example
+# Spring Boot Kafka Microservice with Observability Stack
 
-This example project demonstrates a microservice architecture using Spring Boot, Apache Kafka, and an observability stack.
+This project demonstrates a microservice architecture using Spring Boot, Apache Kafka, and an observability stack.
 
 
 ## 🎯 Objectives
