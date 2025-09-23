@@ -6,7 +6,7 @@ spring:
     name: notification-gateway
 
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP:kafka:9092}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9094}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
@@ -25,7 +25,7 @@ logging:
     file: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} [${spring.application.name}] [traceId: %X{traceId:-}] [spanId: %X{spanId:-}] %5p %-40.40logger{39} : %m%n"
   
   file:
-    name: /app/logs/notification-gateway.log
+    name: ${LOG_FILE_PATH:logs/notification-gateway.log}
   
   logback:
     rollingpolicy:
@@ -39,7 +39,7 @@ management:
       probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
   zipkin:
     tracing:
-      endpoint: ${ZIPKIN_ENDPOINT:http://zipkin:9411/api/v2/spans}
+      endpoint: ${ZIPKIN_ENDPOINT:http://localhost:9411/api/v2/spans}
   endpoints:
     web:
       exposure:
