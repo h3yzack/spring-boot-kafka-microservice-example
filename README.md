@@ -1,41 +1,19 @@
-# Spring Boot Kafka Microservice Example
+# Spring Boot and Apache Kafka Example
 
 This example project demonstrates a microservice architecture using Spring Boot, Apache Kafka, and an observability stack.
+
 
 ## 🎯 Objectives
 
 This project demonstrates:
 
-- ✅ **Microservice Architecture**: Service decomposition and communication
-- ✅ **Event-Driven Design**: Asynchronous processing with Kafka
-- ✅ **Observability**: Standard monitoring and logging
-- ✅ **Containerization**: Docker best practices
-- ✅ **Configuration Management**: Environment-based configuration
-- ✅ **Documentation**: API documentation best practices
+- **Microservice Architecture**: Service decomposition and communication
+- **Event-Driven Design**: Asynchronous processing with Kafka
+- **Observability**: Monitoring, logging, and distributed tracing
+- **Containerization**: Docker setup
+- **Configuration Management**: Environment-based configuration
+- **Documentation**: API documentation
 
-
-## 🏗️ Architecture Overview
-
-This project demonstrates an event-driven microservice architecture with the following components:
-
-```
-┌─────────────────┐    Kafka Topic      ┌──────────────────────┐
-│ Notification    │  ──────────────►    │ Notification         │
-│ Gateway         │   "notifications"   │ Dispatcher           │
-│ (Producer)      │                     │ (Consumer)           │
-│ Port: 8080      │                     │ Port: 8081           │
-└─────────────────┘                     └──────────────────────┘
-         │                                         │
-         └─────────── common-lib ──────────────────┘
-                   (Shared DTOs & Models)
-```
-
-### Services
-
-- **notification-gateway**: REST API service that receives notification requests and publishes them to Kafka
-- **notification-dispatcher**: Consumer service that processes notification events from Kafka
-- **common-lib**: Shared library containing DTOs and common models
-- **Observability Stack**: Prometheus, Grafana, Loki, and Promtail for monitoring and logging
 
 ## 🏷️ Technologies Used
 
@@ -45,7 +23,19 @@ This project demonstrates an event-driven microservice architecture with the fol
 - **Build Tool**: Gradle
 - **Containerization**: Docker & Docker Compose
 - **Monitoring**: Prometheus, Grafana, Loki, Promtail
+- **Distributed Tracing**: Zipkin with Micrometer Tracing
 - **Documentation**: OpenAPI 3 / Swagger
+
+
+## 🏗️ Services Overview
+
+This project demonstrates an event-driven microservice architecture with the following components:
+
+- **notification-gateway**: REST API that receives requests and publishes to Kafka
+- **notification-dispatcher**: Kafka consumer that processes notification events
+- **common-lib**: Shared DTOs and models
+- **Observability Stack**: Prometheus, Grafana, Loki, Promtail, and Zipkin
+
 
 ## 🚀 Quick Start
 
@@ -54,6 +44,8 @@ This project demonstrates an event-driven microservice architecture with the fol
 - Java 17+
 - Docker & Docker Compose
 - Gradle (optional, using wrapper)
+
+> **Note**: Includes VS Code devcontainer with development tools.
 
 ### Running the Application
 
@@ -108,7 +100,7 @@ The notification will be:
 - **Purpose**: REST API for receiving notification requests
 - **Tech Stack**: Spring Boot, Spring WebFlux, Kafka Producer
 - **Health Check**: `http://localhost:8080/actuator/health`
-- **API Documentation**: Swagger UI available at startup (`http://localhost:8080/swagger-ui/index.html`)
+- **API Documentation**: Swagger UI is available at startup (`http://localhost:8080/swagger-ui/index.html`)
 
 ### notification-dispatcher (Port 8081)
 - **Purpose**: Kafka consumer for processing notifications
@@ -119,7 +111,7 @@ The notification will be:
 ### Kafka (Port 9092)
 - **Broker**: Apache Kafka 4.1.0
 - **Topic**: `notifications` (auto-created)
-- **UI**: Kafdrop available at `http://localhost:9000`
+- **UI**: Kafdrop is available at `http://localhost:9000`
 
 ## 📊 Observability & Monitoring
 
@@ -129,21 +121,27 @@ Access the monitoring stack:
 |------------|--------------------------|----------------|----------------------------|
 | Grafana    | http://localhost:3000    | admin/admin123 | Dashboards & Visualization |
 | Prometheus | http://localhost:9090    | -              | Metrics Collection         |
+| Zipkin     | http://localhost:9411    | -              | Distributed Tracing        |
 | Kafdrop    | http://localhost:9000    | -              | Kafka Topic Browser        |
 
 ### 🔍 What's Being Monitored
 
-- **Application Metrics**: JVM, HTTP requests, custom business metrics
-- **Kafka Metrics**: Producer/consumer lag, throughput, error rates
-- **System Metrics**: CPU, memory, disk usage
-- **Logs**: Centralized logging with structured JSON format
+- Application metrics (JVM, HTTP requests)
+- Kafka metrics (producer/consumer performance)
+- System metrics (CPU, memory)
+- Logs with trace correlation
+- Request tracing across services
 
-### 📈 Key Metrics
+### 📈 Available Grafana Dashboards
 
-- HTTP request latency and throughput
-- Kafka message production/consumption rates
-- Error rates and exception tracking
-- JVM performance metrics
+The project includes pre-configured Grafana dashboards:
+
+- **Notification Service Logs**: Service logs with filtering and trace correlation
+- **API Flow Monitoring**: Real-time monitoring of the notification flow
+- **Consumer Processing**: Kafka consumer processing logs and metrics
+- **Trace ID Search**: Search and correlate logs by trace ID across services
+
+Access dashboards at: http://localhost:3000 (admin/admin123)
 
 ## 🛠️ Development
 
@@ -178,13 +176,36 @@ Access the monitoring stack:
 
 ### Environment Variables
 
-| Variable           | Default Value   | Description                    |
-|--------------------|-----------------|--------------------------------|
-| `KAFKA_BOOTSTRAP`  | `kafka:9092`    | Kafka broker connection string |
-| `NOTIFICATIONS_TOPIC` | `notifications` | Kafka topic name            |
+| Variable                       | Default Value   | Description                              |
+|--------------------------------|-----------------|------------------------------------------|
+| `KAFKA_BOOTSTRAP`              | `kafka:9092`    | Kafka broker connection string           |
+| `NOTIFICATIONS_TOPIC`          | `notifications` | Kafka topic name                         |
+| `ZIPKIN_ENDPOINT`              | `http://zipkin:9411/api/v2/spans` | Zipkin tracing endpoint |
+| `TRACING_SAMPLING_PROBABILITY` | `1.0`           | Trace sampling rate (0.0 to 1.0)        |
 
 ### Application Properties
 
-Services use `application.yml` for configuration with Spring profiles support.
+Services use `application.yml` for configuration.
+
+### Observability Configuration Files
+
+The project includes examples of pre-configured files for the observability stack:
+
+
+#### Grafana
+- `observability/grafana/provisioning/datasources/datasources.yml` - Auto-configures Prometheus, Loki, and Zipkin data sources
+- `observability/grafana/provisioning/dashboards/notification-logs-dashboard.json` - Service logs dashboard with filtering
+- `observability/grafana/provisioning/dashboards/api-flow-monitoring.json` - Real-time API flow monitoring dashboard
+
+#### Prometheus
+- `observability/prometheus.yml` - Scrape configuration for Spring Boot Actuator endpoints
+
+#### Loki
+- `observability/loki-config.yml` - Log storage and querying configuration
+
+#### Promtail
+- `observability/promtail-config.yml` - Log shipping configuration with Spring Boot log parsing
+
+
 
 

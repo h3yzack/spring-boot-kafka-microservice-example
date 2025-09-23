@@ -52,12 +52,13 @@ scrape_configs:
 
     pipeline_stages:
       - regex:
-          expression: '^(?P<timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}[+-]\d{2}:\d{2})\s+(?P<level>\w+)\s+---\s+\[(?P<service>[^\]]+)\]\s+(?P<logger>[^\s]+)\s+:\s+(?P<message>.*)'
+          expression: '^(?P<timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}[+-]\d{2}:\d{2})\s+\[(?P<service>[^\]]+)\]\s+\[traceId:\s*(?P<trace_id>[^\]]*)\]\s+\[spanId:\s*(?P<span_id>[^\]]*)\]\s+(?P<level>\w+)\s+(?P<logger>[^\s]+)\s+:\s+(?P<message>.*)'
           source: line
       - labels:
           level:
           service:
-          logger:
+          trace_id:
+          span_id:
       - timestamp:
           format: RFC3339
           source: timestamp
@@ -76,12 +77,13 @@ scrape_configs:
 
     pipeline_stages:
       - regex:
-          expression: '^(?P<timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}[+-]\d{2}:\d{2})\s+(?P<level>\w+)\s+---\s+\[(?P<service>[^\]]+)\]\s+(?P<logger>[^\s]+)\s+:\s+(?P<message>.*)'
+          expression: '^(?P<timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}[+-]\d{2}:\d{2})\s+\[(?P<service>[^\]]+)\]\s+\[traceId:\s*(?P<trace_id>[^\]]*)\]\s+\[spanId:\s*(?P<span_id>[^\]]*)\]\s+(?P<level>\w+)\s+(?P<logger>[^\s]+)\s+:\s+(?P<message>.*)'
           source: line
       - labels:
           level:
           service:
-          logger:
+          trace_id:
+          span_id:
       - timestamp:
           format: RFC3339
           source: timestamp

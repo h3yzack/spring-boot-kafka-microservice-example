@@ -11,6 +11,7 @@ import com.example.notification.dispatcher.handler.NotificationHandlerRegistry;
 import com.zack.example.common.dto.NotificationEvent;
 import com.zack.example.common.dto.NotificationType;
 
+import io.micrometer.observation.annotation.Observed;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -24,6 +25,7 @@ public class NotificationConsumer {
     }
 
     @KafkaListener(topics = "${notification.kafka.topic:notifications}", groupId = "notification-dispatcher")
+    @Observed(name = "kafka.consumer", contextualName = "notification-consumer")
     public void consume(
             ConsumerRecord<String, NotificationEvent> record,
             @Header(KafkaHeaders.RECEIVED_TOPIC) String topic,

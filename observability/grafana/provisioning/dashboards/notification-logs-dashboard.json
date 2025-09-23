@@ -1,0 +1,195 @@
+{
+  "id": null,
+  "title": "Notification Service Logs",
+  "tags": ["logs", "notifications", "kafka"],
+  "timezone": "browser",
+  "refresh": "10s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+      {
+        "id": 0,
+        "title": "All Service Logs (Filtered)",
+        "type": "logs",
+        "targets": [
+          {
+            "expr": "{service=~\"$service\"} |= `notification`",
+            "refId": "A",
+            "datasource": {
+              "type": "loki",
+              "uid": "loki"
+            }
+          }
+        ],
+        "options": {
+          "showTime": true,
+          "showLabels": true,
+          "showCommonLabels": false,
+          "wrapLogMessage": false,
+          "prettifyLogMessage": false,
+          "enableLogDetails": true,
+          "dedupStrategy": "none",
+          "sortOrder": "Descending"
+        },
+        "gridPos": {
+          "h": 10,
+          "w": 24,
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": 1,
+        "title": "API Gateway - Kafka Sending Logs",
+        "type": "logs",
+        "targets": [
+          {
+            "expr": "{service=\"notification-gateway\"} |~ \"gateway|Kafka|send|topic|EMAIL|PUSH|WEB\"",
+            "refId": "C",
+            "datasource": {
+              "type": "loki",
+              "uid": "loki"
+            }
+          }
+        ],
+        "options": {
+          "showTime": true,
+          "showLabels": false,
+          "showCommonLabels": false,
+          "wrapLogMessage": false,
+          "prettifyLogMessage": false,
+          "enableLogDetails": true,
+          "dedupStrategy": "none",
+          "sortOrder": "Descending"
+        },
+        "gridPos": {
+          "h": 6,
+          "w": 12,
+          "x": 12,
+          "y": 10
+        }
+      },
+      {
+        "id": 2,
+        "title": "Notification Dispatcher - Consumer Processing",
+        "type": "logs",
+        "targets": [
+          {
+            "expr": "{service=\"notification-dispatcher\"} |~ \"notification|consume|process\"",
+            "refId": "D",
+            "datasource": {
+              "type": "loki",
+              "uid": "loki"
+            }
+          }
+        ],
+        "options": {
+          "showTime": true,
+          "showLabels": false,
+          "showCommonLabels": false,
+          "wrapLogMessage": false,
+          "prettifyLogMessage": false,
+          "enableLogDetails": true,
+          "dedupStrategy": "none",
+          "sortOrder": "Descending"
+        },
+        "gridPos": {
+          "h": 6,
+          "w": 12,
+          "x": 0,
+          "y": 10
+        }
+      },
+      {
+        "id": 3,
+        "title": "Trace ID Search",
+        "type": "logs",
+        "targets": [
+          {
+            "expr": "{service=~\"notification.*\"} | trace_id=\"$trace_id\"",
+            "refId": "G",
+            "datasource": {
+              "type": "loki",
+              "uid": "loki"
+            }
+          }
+        ],
+        "options": {
+          "showTime": true,
+          "showLabels": true,
+          "showCommonLabels": false,
+          "wrapLogMessage": false,
+          "prettifyLogMessage": false,
+          "enableLogDetails": true,
+          "dedupStrategy": "none",
+          "sortOrder": "Ascending"
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 24,
+          "x": 0,
+          "y": 24
+        }
+      }
+    ],
+    "templating": {
+      "list": [
+        {
+          "name": "service",
+          "type": "query",
+          "query": "label_values(service)",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "includeAll": true,
+          "multi": true,
+          "refresh": 1,
+          "options": [],
+          "current": {
+            "selected": true,
+            "text": ["All"],
+            "value": ["$__all"]
+          }
+        },
+        {
+          "name": "level",
+          "type": "query", 
+          "query": "label_values(level)",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "includeAll": true,
+          "multi": true,
+          "refresh": 1,
+          "options": [],
+          "current": {
+            "selected": true,
+            "text": ["All"],
+            "value": ["$__all"]
+          }
+        },
+        {
+          "name": "trace_id",
+          "type": "textbox",
+          "label": "Trace ID",
+          "description": "Enter a specific trace ID to see all related logs",
+          "options": [],
+          "current": {
+            "selected": false,
+            "text": "",
+            "value": ""
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "list": []
+    },
+    "schemaVersion": 27,
+    "version": 1,
+    "links": []
+}

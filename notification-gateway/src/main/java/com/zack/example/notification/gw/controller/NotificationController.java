@@ -1,5 +1,6 @@
 package com.zack.example.notification.gw.controller;
 
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +15,7 @@ import com.zack.example.notification.gw.dto.NotificationRequest;
 import com.zack.example.notification.gw.dto.NotificationResponse;
 import com.zack.example.notification.gw.mapper.NotificationMapper;
 
+import io.micrometer.observation.annotation.Observed;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -23,6 +25,7 @@ import reactor.core.publisher.Mono;
 @Slf4j
 @RestController
 @RequestMapping("/api/notifications")
+@Observed(name = "notification.controller")
 @Tag(name = "Notifications", description = "API for sending notifications to Kafka topics")
 public class NotificationController {
 
@@ -36,10 +39,12 @@ public class NotificationController {
     }
 
     @PostMapping
+    @Observed(name = "notification.send", contextualName = "send-notification")
     @Operation(summary = "Send notification", description = "Queues a notification event to Kafka")
     public Mono<ResponseEntity<NotificationResponse>> sendNotification(@Valid @RequestBody Mono<NotificationRequest> requestMono) {
         return requestMono
             .map(request -> {
+                log.info("Current MDC traceId={}, spanId={}", MDC.get("traceId"), MDC.get("spanId"));
                 log.info("Received notification request: type={}, recipient={}", request.getType(), request.getTo());
                 
                 // Map to domain DTO

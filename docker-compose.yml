@@ -39,6 +39,8 @@ services:
     environment:
       - KAFKA_BOOTSTRAP=kafka:9092
       - NOTIFICATIONS_TOPIC=notifications
+      - ZIPKIN_ENDPOINT=http://zipkin:9411/api/v2/spans
+      - TRACING_SAMPLING_PROBABILITY=1.0
     ports:
       - "8080:8080"
     volumes:
@@ -55,6 +57,8 @@ services:
     environment:
       - KAFKA_BOOTSTRAP=kafka:9092
       - NOTIFICATIONS_TOPIC=notifications
+      - ZIPKIN_ENDPOINT=http://zipkin:9411/api/v2/spans
+      - TRACING_SAMPLING_PROBABILITY=1.0
     ports:
       - "8081:8081"
     volumes:
@@ -109,7 +113,45 @@ services:
     depends_on:
       - loki
 
+  zipkin:
+    image: openzipkin/zipkin:latest
+    container_name: zipkin
+    ports:
+      - "9411:9411"
+    environment:
+      # - STORAGE_TYPE=elasticsearch
+      # - ES_HOSTS=elasticsearch:9200
+      # - ES_INDEX=zipkin
+      - STORAGE_TYPE=mem
+      - MEM_MAX_SPANS=10000
+      - JAVA_OPTS=-XX:+UseG1GC -Xms128m -Xmx128m
+    # depends_on:
+    #   - elasticsearch
+
+  # TODO: Add Elasticsearch service
+  # elasticsearch:
+  #   image: docker.elastic.co/elasticsearch/elasticsearch:9.1.4
+  #   container_name: elasticsearch
+  #   environment:
+  #     - discovery.type=single-node
+  #     - xpack.security.enabled=false
+  #     - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+  #   ports:
+  #     - "9200:9200"
+  #   volumes:
+  #     - elasticsearch_data:/usr/share/elasticsearch/data
+
+  # TODO: Add Alertmanager service
+  # alertmanager:
+  #   image: prom/alertmanager:latest
+  #   container_name: alertmanager
+  #   ports:
+  #     - "9094:9093"  # Different external port
+  #   volumes:
+  #     - ./observability/alertmanager.yml:/etc/alertmanager/alertmanager.yml
+
 volumes:
   kafka_data:
   gateway_logs:
   dispatcher_logs:
+  # elasticsearch_data:

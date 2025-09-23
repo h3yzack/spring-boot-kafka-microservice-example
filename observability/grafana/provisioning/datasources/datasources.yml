@@ -4,14 +4,24 @@ datasources:
   # Prometheus for metrics
   - name: Prometheus
     type: prometheus
+    uid: prometheus
     access: proxy
     url: http://prometheus:9090
     isDefault: false
     editable: true
 
+  - name: Zipkin
+    type: zipkin
+    uid: zipkin
+    access: proxy
+    url: http://zipkin:9411
+    jsonData:
+      timeout: 30s
+
   # Loki for logs
   - name: Loki
     type: loki
+    uid: loki
     access: proxy
     url: http://loki:3100
     isDefault: true
@@ -23,9 +33,9 @@ datasources:
         - datasourceUid: prometheus
           matcherRegex: "trace_id=(\\w+)"
           name: "View Metrics"
-          url: "/explore?orgId=1&left=%5B%22now-1h%22,%22now%22,%22prometheus%22,%7B%22expr%22:%22%7Btrace_id%3D%5C%22$${__value.raw}%5C%22%7D%22%7D%5D"
+          url: "/explore?left=[\"now-1h\",\"now\",\"Prometheus\",{\"expr\":\"{trace_id=\\\"$${__value.raw}\\\"}\"}]"
         # Additional derived field for request IDs
         - datasourceUid: prometheus
           matcherRegex: "request_id=(\\w+)"
           name: "View Request Metrics"
-          url: "/explore?orgId=1&left=%5B%22now-30m%22,%22now%22,%22prometheus%22,%7B%22expr%22:%22%7Brequest_id%3D%5C%22$${__value.raw}%5C%22%7D%22%7D%5D"
+          url: "/explore?left=[\"now-30m\",\"now\",\"Prometheus\",{\"expr\":\"{request_id=\\\"$${__value.raw}\\\"}\"}]"

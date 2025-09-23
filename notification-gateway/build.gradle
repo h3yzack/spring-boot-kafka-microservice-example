@@ -12,6 +12,15 @@ dependencies {
     // openapi for webflux
     implementation 'org.springdoc:springdoc-openapi-starter-webflux-ui:2.8.13'
 
+    // Micrometer tracing with Brave
+    implementation 'io.micrometer:micrometer-tracing-bridge-brave'
+    implementation 'io.zipkin.reporter2:zipkin-reporter-brave'
+    implementation 'io.zipkin.reporter2:zipkin-sender-okhttp3'
+
+    // For automatic instrumentation
+    implementation 'io.micrometer:micrometer-observation'
+    implementation 'org.springframework.boot:spring-boot-starter-aop'
+
 	testImplementation 'io.projectreactor:reactor-test'
 	testImplementation 'org.springframework.kafka:spring-kafka-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

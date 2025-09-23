@@ -33,8 +33,9 @@ schema_config:
         prefix: index_
         period: 24h
 
-ruler:
-  alertmanager_url: http://localhost:9093
+# To enable alerting with Alertmanager
+# ruler:
+#   alertmanager_url: http://alertmanager:9093
 
 limits_config:
   volume_enabled: true

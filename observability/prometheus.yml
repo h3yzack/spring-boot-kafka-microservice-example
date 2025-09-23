@@ -6,7 +6,14 @@ scrape_configs:
     metrics_path: '/actuator/prometheus'
     static_configs:
       - targets: ['notification-gateway:8080']
+
   - job_name: 'notification-dispatcher'
     metrics_path: '/actuator/prometheus'
     static_configs:
       - targets: ['notification-dispatcher:8081']
+
+  - job_name: 'zipkin'
+    metrics_path: /prometheus
+    static_configs:
+      - targets: ['zipkin:9411']
+    

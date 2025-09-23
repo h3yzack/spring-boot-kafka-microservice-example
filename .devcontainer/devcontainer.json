@@ -42,7 +42,7 @@
         "source=${localWorkspaceFolder},target=/app/${localWorkspaceFolderBasename},type=bind,consistency=cached"
     ],
 
-    "forwardPorts": [3000, 3100, 8081, 8081, 9000, 9090],
+    "forwardPorts": [3000, 3100, 8081, 8081, 9000, 9090, 9411],
 
     "remoteUser": "vscode"
 }
